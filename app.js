@@ -43,8 +43,9 @@ async function getSheetIndex(){
 }
 const round=n=>Math.round((n+Number.EPSILON)*1000)/1000;
 function score(rank,percent,minPercent){
-  if(rank>150&&rank<=307)return 5;
-  if(rank>307&&rank<=433)return 2;
+  if(rank>150&&rank<=305)return 5;
+  if(rank>305&&rank<=433)return 2;
+  if(rank>433)return 1;
   if(percent<100)return 0;
   let result=(-7.3731*Math.sqrt(rank-1)+100)*((percent-(minPercent-1))/(100-(minPercent-1)));
   result=Math.max(0,result);
@@ -137,6 +138,7 @@ createApp({
   data(){
     return {
       nav:[{id:'home',label:'Home'},{id:'list',label:'List'},{id:'leaderboard',label:'Leaderboard'},{id:'packs',label:'Packs'},{id:'roulette',label:'Roulette'}],
+      listTabs:[{id:'list',label:'List',start:1,end:150},{id:'legacy',label:'Legacy',start:151,end:305},{id:'demotes',label:'Demotes',start:306,end:433},{id:'blacklist',label:'Blacklist',start:434,end:Infinity}],currentListTab:'list',
       page:'home',mobileMenu:false,dark:JSON.parse(localStorage.getItem('dark')||'false'),
       listSummaries:[],listPaths:[],packs:[],editors:[],changelog:makeChangelog(),weeklyDemons:[
         {name:'Final Step',creator:'Gw Jumper',id:'659434',showcase:'https://youtu.be/G1VklTjvy9A'},
@@ -145,7 +147,7 @@ createApp({
       ],
       homeSearch:'',homePage:1,levelSearch:'',selectedPath:'',selectedLevel:null,detailLoading:false,
       leaderboard:[],leaderboardLoading:false,leaderboardLoaded:false,playerSearch:'',selectedPlayer:'',selectedPack:0,packLevels:[],selectedPackLevel:0,
-      rouletteOptions:[{key:'main',label:'Main List',enabled:true,start:0,end:75},{key:'extended',label:'Extended List',enabled:false,start:75,end:150},{key:'legacy',label:'Legacy List',enabled:false,start:151,end:261},{key:'demoted',label:'Demoted List',enabled:false,start:262,end:355}],
+      rouletteOptions:[{key:'main',label:'List',enabled:true,start:0,end:150},{key:'legacy',label:'Legacy',enabled:false,start:150,end:305},{key:'demotes',label:'Demotes',enabled:false,start:305,end:433},{key:'blacklist',label:'Blacklist',enabled:false,start:433,end:Infinity}],
       rouletteLevels:JSON.parse(localStorage.getItem('roulette')||'null')?.levels||[],
       rouletteProgress:JSON.parse(localStorage.getItem('roulette')||'null')?.progression||[],
       roulettePercent:null,rouletteGivenUp:false,toast:'',toastTimer:null,changeSearch:'',changePage:1
@@ -154,7 +156,8 @@ createApp({
   computed:{
     homeChanges(){const q=this.homeSearch.trim().toLowerCase();const rows=this.changelog.filter(x=>!q||x.message.toLowerCase().includes(q));return rows.slice((this.homePage-1)*8,this.homePage*8);},
     homePageCount(){const q=this.homeSearch.trim().toLowerCase();return Math.max(1,Math.ceil(this.changelog.filter(x=>!q||x.message.toLowerCase().includes(q)).length/8));},
-    filteredLevels(){const q=this.levelSearch.trim().toLowerCase();return this.listSummaries.filter(x=>!q||x.name.toLowerCase().includes(q)||String(x.id||'').includes(q));},
+    filteredLevels(){const q=this.levelSearch.trim().toLowerCase();const tab=this.listTabs.find(x=>x.id===this.currentListTab)||this.listTabs[0];return this.listSummaries.filter(x=>x.rank>=tab.start&&x.rank<=tab.end&&(!q||x.name.toLowerCase().includes(q)||String(x.id||'').includes(q)));},
+    currentTabCount(){const tab=this.listTabs.find(x=>x.id===this.currentListTab)||this.listTabs[0];return this.listSummaries.filter(x=>x.rank>=tab.start&&x.rank<=tab.end).length;},
     filteredPlayers(){const q=this.playerSearch.trim().toLowerCase();return this.leaderboard.filter(x=>x.user.toLowerCase().includes(q));},
     activePlayer(){return this.filteredPlayers.find(x=>x.user===this.selectedPlayer)||this.filteredPlayers[0]||null;},
     filteredChangelog(){const q=this.changeSearch.trim().toLowerCase();return this.changelog.filter(x=>!q||x.message.toLowerCase().includes(q));},
@@ -164,7 +167,8 @@ createApp({
   },
   watch:{
     homeSearch(){this.homePage=1;},changeSearch(){this.changePage=1;},
-    selectedPack(){this.loadPackLevels();}
+    selectedPack(){this.loadPackLevels();},
+    currentListTab(){this.levelSearch='';const tab=this.listTabs.find(x=>x.id===this.currentListTab)||this.listTabs[0];const first=this.listSummaries.find(x=>x.rank>=tab.start&&x.rank<=tab.end);if(first)this.selectLevel(first.path);}
   },
   async mounted(){
     try{
@@ -183,6 +187,7 @@ createApp({
   methods:{
     async navigate(page){this.page=page;this.mobileMenu=false;if(page==='leaderboard'&&!this.leaderboardLoaded)await this.loadLeaderboard();if(page==='packs'&&!this.packLevels.length)await this.loadPackLevels();},
     async loadLeaderboard(){if(this.leaderboardLoading||this.leaderboardLoaded)return;this.leaderboardLoading=true;try{this.leaderboard=await makeLeaderboard(this.listPaths,this.packs);this.selectedPlayer=this.leaderboard[0]?.user||'';this.leaderboardLoaded=true;}catch(error){this.notify('Could not calculate leaderboard: '+error.message);}finally{this.leaderboardLoading=false;}},
+    listCategory(rank){return rank<=150?'List':rank<=305?'Legacy':rank<=433?'Demotes':'Blacklist';},
     toggleTheme(){this.dark=!this.dark;localStorage.setItem('dark',JSON.stringify(this.dark));},
     async selectLevel(path){this.selectedPath=path;this.detailLoading=true;this.selectedLevel=null;const summary=this.listSummaries.find(x=>x.path===path);try{const level=await loadLevel(path);this.selectedLevel={...level,rank:summary?.rank||0};}catch(e){this.notify('Could not load level: '+e.message);}finally{this.detailLoading=false;}},
     async selectPack(index){this.selectedPack=index;this.selectedPackLevel=0;},
