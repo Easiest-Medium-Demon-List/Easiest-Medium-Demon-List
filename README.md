@@ -1,19 +1,18 @@
 # EMDL
 
-Clean rebuild of the Easiest Medium Demon List. The `data/` directory is the preserved source-data layer; the interface is being developed independently.
+Minimal EMDL header shell.
 
-## Current structure
-- `data/` — source JSON data.
-- `src/data.js` — data loading and scoring logic.
-- `src/main.js` — application entry point and hash navigation.
-- `src/base.css` — site layout and responsive styles.
-- `assets/emdl-logo.svg` — editable vector logo used by the home link.
+## Structure
+- `assets/` — logo and static image assets.
+- `css/main.css` — header styling.
+- `css/components/` — reserved for component styles.
+- `css/pages/` — reserved for page styles.
+- `data/` — preserved source data.
+- `js/main.js` — header markup and navigation behavior.
+- `js/components/` — reserved for component scripts.
+- `js/pages/` — reserved for page scripts.
 
-## Navigation
-The logo returns to Home. The navigation currently includes List, Demotes, Legacy, Blacklists, Platformer, Leaderboard and Packs. List-category pages read their ranked entries from the preserved data files.
+The component and page subfolders are intentionally empty. The existing `data/` files are preserved.
 
 ## Discord
-Set `DISCORD_INVITE_URL` near the top of `src/main.js` to the server's real invite URL.
-
-## Local development
-Serve the repository root with a static HTTP server. ES modules and JSON fetches should not be opened using `file://`.
+The Discord icon links to https://discord.gg/kq5aApHzYC.
