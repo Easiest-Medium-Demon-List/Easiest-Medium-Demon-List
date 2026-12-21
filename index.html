@@ -62,11 +62,14 @@
 
     <main v-else-if="page==='list'" class="page-grid">
       <section class="panel list-panel">
-        <div class="section-heading"><div><p class="eyebrow">RANKINGS</p><h1>Level List</h1></div><span class="muted">{{filteredLevels.length}} levels</span></div>
+        <div class="section-heading"><div><p class="eyebrow">RANKINGS</p><h1>{{listTabs.find(tab=>tab.id===currentListTab)?.label || 'List'}}</h1></div><span class="muted">{{filteredLevels.length}} / {{currentTabCount}} levels</span></div>
+        <div class="list-tabs" role="tablist" aria-label="List categories">
+          <button v-for="tab in listTabs" :key="tab.id" role="tab" :aria-selected="currentListTab===tab.id" :class="{active:currentListTab===tab.id}" @click="currentListTab=tab.id">{{tab.label}}<span>{{listSummaries.filter(x=>x.rank>=tab.start&&x.rank<=tab.end).length}}</span></button>
+        </div>
         <input v-model="levelSearch" class="search-input" type="search" placeholder="Search levels by name or ID...">
         <div class="level-table">
           <button v-for="item in filteredLevels" :key="item.path" class="level-row" :class="{selected:selectedPath===item.path}" @click="selectLevel(item.path)">
-            <span class="rank">{{item.rank<=150 ? '#'+item.rank : 'Legacy'}}</span><span class="level-name">{{item.name}}</span><span class="row-arrow">›</span>
+            <span class="rank">#{{item.rank}}</span><span class="level-name">{{item.name}}</span><span class="row-arrow">›</span>
           </button>
           <p v-if="!filteredLevels.length" class="empty muted">No matching levels.</p>
         </div>
@@ -74,7 +77,7 @@
       <section class="panel detail-panel">
         <div v-if="detailLoading" class="loading">Loading level…</div>
         <div v-else-if="selectedLevel">
-          <div class="detail-title"><div><p class="eyebrow">{{selectedLevel.rank<=150 ? 'MAIN LIST' : 'LEGACY LIST'}} · #{{selectedLevel.rank}}</p><h1>{{selectedLevel.name}}</h1></div><button class="copy-button" @click="copy(selectedLevel.id)">Copy ID</button></div>
+          <div class="detail-title"><div><p class="eyebrow">{{listCategory(selectedLevel.rank).toUpperCase()}} · #{{selectedLevel.rank}}</p><h1>{{selectedLevel.name}}</h1></div><button class="copy-button" @click="copy(selectedLevel.id)">Copy ID</button></div>
           <p class="description">{{selectedLevel.desc || 'No description provided.'}}</p>
           <div class="tag-row"><span v-for="pack in selectedLevel.packs" :key="pack.name" class="tag" :style="{background:pack.colour,color:fontColour(pack.colour)}">{{pack.name}}</span></div>
           <div class="video-frame" v-if="selectedLevel.verification"><iframe :src="embed(selectedLevel.verification)" title="Level verification video" allowfullscreen loading="lazy"></iframe></div>
