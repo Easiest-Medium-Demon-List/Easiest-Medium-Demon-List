@@ -55,7 +55,7 @@
         </section>
       </div>
       <aside class="home-side">
-        <section class="panel"><div class="section-heading"><h2>Weekly Demons</h2></div><article v-for="(level,i) in weeklyDemons" :key="level.id" class="weekly-row"><span class="weekly-number">{{i+1}}</span><div><strong>{{level.name}}</strong><small>{{level.creator}} · ID {{level.id}}</small></div><a :href="level.showcase" target="_blank" rel="noopener">↗</a></article></section>
+        <section class="panel"><div class="section-heading"><h2>Weekly Demons</h2></div><article v-for="(level,i) in weeklyDemons" :key="level.id" class="weekly-row"><span class="weekly-number">{{i+1}}</span><div><strong>{{level.name}}</strong><small>{{level.creator}} · <button class="copy-inline" @click.stop="copy(level.id)" title="Copy level ID">ID {{level.id}} ⧉</button></small></div><a :href="level.showcase" target="_blank" rel="noopener">↗</a></article></section>
         <section class="panel"><h2>List Staff</h2><div v-if="editors.length" class="staff-list"><a v-for="editor in editors" :key="editor.name" :href="editor.link || '#'" :target="editor.link ? '_blank' : null" rel="noopener"><span class="role-dot" :class="editor.role"></span><span>{{editor.name}}</span><small>{{editor.role}}</small></a></div><p v-else class="muted">Staff information unavailable.</p></section>
       </aside>
     </main>
