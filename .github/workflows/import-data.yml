@@ -33,5 +33,6 @@ jobs:
             echo "The data directory is already up to date."
           else
             git commit -m "Import original EMDL /data without modifications"
+            git pull --rebase origin main
             git push
           fi
