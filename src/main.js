@@ -57,11 +57,10 @@ function renderCategory(core, page) {
   const category = core.rankedLevels.filter(level => level.category?.id === categoryId);
   const title = navigation.find(item => item.id === page)?.label || page;
   const rows = category.slice(0, 100).map(level => `
-    <a class="level-row" href="#level/${encodeURIComponent(level.path)}">
+    <div class="level-row">
       <span class="level-rank">#${level.rank}</span>
       <span class="level-name">${escapeHTML(level.name)}</span>
-      <span class="level-arrow" aria-hidden="true">↗</span>
-    </a>`).join("");
+    </div>`).join("");
 
   return `
     <section class="page-section">
