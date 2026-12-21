@@ -1,0 +1,31 @@
+name: Initial data import
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Import original data without editing it
+        run: |
+          if [ -d data ]; then
+            echo "The original data directory is already present; skipping the initial import."
+            exit 0
+          fi
+          git clone --depth 1 https://github.com/POKEMONGD24/EasiestMediumDemonList.git /tmp/emdl-original
+          cp -a /tmp/emdl-original/data ./data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          git commit -m "Import original EMDL /data without modifications"
+          git pull --rebase origin main
+          git push
