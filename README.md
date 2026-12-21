@@ -1,29 +1,19 @@
 # EMDL
 
-A clean rebuild of the Easiest Medium Demon List.
+Clean rebuild of the Easiest Medium Demon List. The `data/` directory is the preserved source-data layer; the interface is being developed independently.
 
-## Project structure
+## Current structure
+- `data/` — source JSON data.
+- `src/data.js` — data loading and scoring logic.
+- `src/main.js` — application entry point and hash navigation.
+- `src/base.css` — site layout and responsive styles.
+- `assets/emdl-logo.svg` — editable vector logo used by the home link.
 
-- `data/` — source data. This directory is retained unchanged.
-- `src/data.js` — data loading, list categorization, level loading, scoring, leaderboard aggregation, and changelog formatting.
-- `src/main.js` — application entry point.
-- `src/base.css` — minimal baseline styles.
-- `index.html` — document entry point.
+## Navigation
+The logo returns to Home. The navigation currently includes List, Demotes, Legacy, Blacklists, Platformer, Leaderboard and Packs. List-category pages read their ranked entries from the preserved data files.
 
-## Data contract
-
-The app reads the existing JSON files in `data/`. Ranked entries come from `data/_list.json`, with display metadata from `data/_list-summary.json`. Individual level records are loaded from their matching JSON files.
-
-The current rank sections are:
-- List: 1–150
-- Legacy: 151–305
-- Demotes: 306–433
-- Blacklist: 434 onward
-
-Leaderboard points are calculated from verifier and player records and accumulated across all four sections.
+## Discord
+Set `DISCORD_INVITE_URL` near the top of `src/main.js` to the server's real invite URL.
 
 ## Local development
-
-Serve this directory with any static HTTP server. ES modules and JSON fetches do not work reliably when opening `index.html` directly through `file://`.
-
-The UI is intentionally a blank starting point; no previous EMDL interface has been carried over.
+Serve the repository root with a static HTTP server. ES modules and JSON fetches should not be opened using `file://`.
