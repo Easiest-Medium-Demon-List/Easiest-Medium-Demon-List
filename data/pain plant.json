@@ -1,0 +1,45 @@
+{
+    "id": 59884237,
+    "name": "pain plant",
+    "author": "2003devin",
+    "creators": [],
+    "verifier": "2003devin",
+    "verification": "https://youtu.be/gxnOMCLMJ1E?si=mQrFZw7OF9JDiSRZ",
+    "desc": "desc",
+    "tier": "",
+    "enjoyment": "",
+    "length": "",
+    "mdsTier": "",
+    "percentToQualify": 100,
+    "records": [
+        {
+            "user": "Wide Shady", 
+            "percent": 100,
+            "hz": " - "
+        },
+        {
+            "user": "ZircleZ",
+            "link": "RecordLink",
+            "percent": 100,
+            "hz": " - "
+        },
+        {
+            "user": "Breaker",
+            "link": "RecordLink",
+            "percent": 100,
+            "hz": " - "
+        },
+        {
+            "user": "WKGames",
+            "link": "RecordLink",
+            "percent": 100,
+            "hz": " - "
+        },
+        {
+            "user": "Liverlan",
+            "link": "RecordLink",
+            "percent": 100,
+            "hz": " - "
+        }
+    ]
+}

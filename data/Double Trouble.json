@@ -1,0 +1,46 @@
+{
+    "id": 63430978,
+    "name": "Double Trouble",
+    "author": "RoyalP",
+    "creators": ["RoyalP", "NateHaven"],
+    "verifier": "RoyalP",
+    "verification": "https://youtu.be/V3A1ihJYCLY?si=Id9JQ36YUZ6GXduG",
+    "desc": "desc",
+    "tier": "",
+    "enjoyment": "",
+    "length": "",
+    "mdsTier": "",
+    "percentToQualify": 100,
+    "password": "Not Copyalbe",
+    "records": [
+         {
+            "user": "Breaker",
+            "link": "RecordLink",
+            "percent": 100,
+            "hz": " - "
+        },
+        {
+            "user": "ZircleZ",
+            "link": "RecordLink",
+            "percent": 100,
+            "hz": " - "
+        },
+        {
+            "user": "musix",
+            "percent": 100,
+            "hz": " - "
+        },
+        {
+            "user": "WKGames",
+            "link": "RecordLink",
+            "percent": 100,
+            "hz": " - "
+        },
+        {
+            "user": "Liverlan",
+            "link": "RecordLink",
+            "percent": 100,
+            "hz": " - "
+        }
+    ]
+}
