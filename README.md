@@ -4,15 +4,22 @@ A clean rebuild of the Easiest Medium Demon List frontend.
 
 ## Data compatibility
 
-The application reads the existing `/data` directory as-is. It does not rename, normalize, rewrite, or migrate any JSON files. The loader currently falls back to the original public EMDL repository when a local `/data` file is not present, so the new frontend can be previewed before the data directory is copied.
+The application reads the original `/data` directory without changing filenames, JSON structures, IDs, values, or record contents. A GitHub Actions workflow imports the entire current `/data` directory from the original EMDL repository unchanged. The frontend also has a temporary fallback to the original public repository while the import runs.
 
-When moving the data, copy the complete existing `data/` directory into the repository root without changing filenames or contents.
+## Features
+
+- Home page, weekly demons, staff, and searchable/paginated changelog
+- Main list with search, level details, records, pack tags, video embeds, and copyable IDs
+- Player leaderboard with verified, completed, progressed records, and pack completion
+- 57 community packs
+- Roulette with list-section selection, saved progress, import, and export
+- Persistent light/dark theme and responsive mobile layout
 
 ## Deployment
 
-This is a static Vue 3 site and can be deployed directly with Cloudflare Pages:
+Static Vue 3 site for Cloudflare Pages:
 - Framework preset: None
 - Build command: leave empty
 - Build output directory: /
 
-The leaderboard is calculated from the level JSON records and the existing scoring formula. Level metadata (Length, Tier, Enjoyment and MDS Tier) is enriched from the existing public spreadsheet.
+The leaderboard is calculated from the original level JSON records and the existing scoring formula. Length, Tier, Enjoyment, and MDS Tier are enriched from the existing public spreadsheet.
