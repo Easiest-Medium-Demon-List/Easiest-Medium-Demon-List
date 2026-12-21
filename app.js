@@ -178,7 +178,7 @@ createApp({
     if(['list','leaderboard','packs','roulette','changelog'].includes(route))this.page=route;
     if(this.page==='leaderboard') await this.loadLeaderboard();
     if(this.page==='packs') await this.loadPackLevels();
-    window.addEventListener('hashchange',()=>{const p=location.hash.replace(/^#\/?/,'').split('/')[0];this.page=['list','leaderboard','packs','roulette','changelog'].includes(p)?p:'home';});
+    window.addEventListener('hashchange',()=>{const p=location.hash.replace(/^#\/?/,'').split('/')[0];this.navigate(['list','leaderboard','packs','roulette','changelog'].includes(p)?p:'home');});
   },
   methods:{
     async navigate(page){this.page=page;this.mobileMenu=false;if(page==='leaderboard'&&!this.leaderboardLoaded)await this.loadLeaderboard();if(page==='packs'&&!this.packLevels.length)await this.loadPackLevels();},
