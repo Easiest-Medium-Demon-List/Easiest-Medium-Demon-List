@@ -20,6 +20,6 @@ The complete original `/data` directory has been copied into this repository. Al
 Static Vue 3 site for Cloudflare Pages:
 - Framework preset: None
 - Build command: leave empty
-- Build output directory: /
+- Build output directory: .
 
 The leaderboard is calculated from the original level JSON records and the existing scoring formula. Length, Tier, Enjoyment, and MDS Tier are enriched from the existing public spreadsheet.
