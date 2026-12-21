@@ -4,7 +4,7 @@ A clean rebuild of the Easiest Medium Demon List frontend.
 
 ## Data compatibility
 
-The application reads the original `/data` directory without changing filenames, JSON structures, IDs, values, or record contents. A GitHub Actions workflow imports the entire current `/data` directory from the original EMDL repository unchanged. The frontend also has a temporary fallback to the original public repository while the import runs.
+The complete original `/data` directory has been copied into this repository. All 444 files have been verified against the original repository by Git blob SHA: every filename and every file's contents are identical. The application reads these files directly and does not rename, normalize, rewrite, or migrate them.
 
 ## Features
 
