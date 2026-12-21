@@ -1,114 +1,14 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#8b55e8">
-  <meta property="og:title" content="Easiest Medium Demon List">
-  <meta property="og:description" content="A community-driven ranking of the easiest Medium Demons in Geometry Dash.">
-  <title>Easiest Medium Demon List</title>
-  <link rel="icon" href="/favicon.ico">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
-  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
-  <script type="module" src="/app.js"></script>
+  <meta name="description" content="Easiest Medium Demon List">
+  <title>EMDL</title>
+  <link rel="stylesheet" href="./src/base.css">
+  <script type="module" src="./src/main.js"></script>
 </head>
 <body>
-  <div id="app" v-cloak :class="['site', { dark: dark }]">
-    <header class="topbar">
-      <a class="brand" href="#/" @click.prevent="navigate('home')"><strong>EMDL</strong><small>v3.0</small></a>
-      <nav class="navigation" aria-label="Main navigation">
-        <button v-for="item in nav" :key="item.id" :class="{active: page===item.id}" @click="navigate(item.id)">{{item.label}}</button>
-      </nav>
-      <div class="nav-actions">
-        <button class="icon-button" @click="toggleTheme" :aria-label="dark ? 'Switch to light theme' : 'Switch to dark theme'">{{dark ? '☀' : '☾'}}</button>
-        <a class="icon-button discord" href="https://discord.gg/nkkNApgGX" target="_blank" rel="noopener" aria-label="Discord">◈</a>
-        <button class="menu-button" @click="mobileMenu=!mobileMenu" aria-label="Toggle navigation">☰</button>
-      </div>
-    </header>
-    <nav v-if="mobileMenu" class="mobile-navigation">
-      <button v-for="item in nav" :key="item.id" @click="navigate(item.id)">{{item.label}}</button>
-    </nav>
-
-    <main v-if="page==='home'" class="home-layout">
-      <div class="home-main">
-        <section class="panel welcome">
-          <p class="eyebrow">GEOMETRY DASH COMMUNITY RANKING</p>
-          <h1>Welcome to the <span>EMDL</span>.</h1>
-          <p>The Easiest Medium Demon List is a community-driven ranking of the easiest Medium Demons in Geometry Dash. Rankings are based on player opinions and are not an objective measurement of difficulty.</p>
-          <div class="quick-stats">
-            <div><strong>{{listSummaries.length || '—'}}</strong><span>Ranked levels</span></div>
-            <div><strong>{{packs.length || '—'}}</strong><span>Community packs</span></div>
-            <div><strong>{{changelog.length || '—'}}</strong><span>Recent changes</span></div>
-          </div>
-        </section>
-        <section class="panel">
-          <div class="section-heading"><div><p class="eyebrow">SITE UPDATES</p><h2>Changelog</h2></div><button class="text-button" @click="navigate('changelog')">View all →</button></div>
-          <input v-model="homeSearch" class="search-input" placeholder="Search changelog..." type="search">
-          <div v-if="homeChanges.length" class="change-list">
-            <article v-for="entry in homeChanges" :key="entry.id" class="change-row"><time>{{entry.date}}</time><p>{{entry.message}}</p></article>
-          </div>
-          <p v-else class="muted empty">No changelog entries found.</p>
-          <div class="pagination" v-if="homePageCount>1"><button @click="homePage=Math.max(1,homePage-1)" :disabled="homePage===1">←</button><span>{{homePage}} / {{homePageCount}}</span><button @click="homePage=Math.min(homePageCount,homePage+1)" :disabled="homePage===homePageCount">→</button></div>
-        </section>
-      </div>
-      <aside class="home-side">
-        <section class="panel"><div class="section-heading"><h2>Weekly Demons</h2></div><article v-for="(level,i) in weeklyDemons" :key="level.id" class="weekly-row"><span class="weekly-number">{{i+1}}</span><div><strong>{{level.name}}</strong><small>{{level.creator}} · <button class="copy-inline" @click.stop="copy(level.id)" title="Copy level ID">ID {{level.id}} ⧉</button></small></div><a :href="level.showcase" target="_blank" rel="noopener">↗</a></article></section>
-        <section class="panel"><h2>List Staff</h2><div v-if="editors.length" class="staff-list"><a v-for="editor in editors" :key="editor.name" :href="editor.link || '#'" :target="editor.link ? '_blank' : null" rel="noopener"><span class="role-dot" :class="editor.role"></span><span>{{editor.name}}</span><small>{{editor.role}}</small></a></div><p v-else class="muted">Staff information unavailable.</p></section>
-      </aside>
-    </main>
-
-    <main v-else-if="page==='list'" class="page-grid">
-      <section class="panel list-panel">
-        <div class="section-heading"><div><p class="eyebrow">RANKINGS</p><h1>{{listTabs.find(tab=>tab.id===currentListTab)?.label || 'List'}}</h1></div><span class="muted">{{filteredLevels.length}} / {{currentTabCount}} levels</span></div>
-        <div class="list-tabs" role="tablist" aria-label="List categories">
-          <button v-for="tab in listTabs" :key="tab.id" role="tab" :aria-selected="currentListTab===tab.id" :class="{active:currentListTab===tab.id}" @click="currentListTab=tab.id">{{tab.label}}<span>{{listSummaries.filter(x=>x.rank>=tab.start&&x.rank<=tab.end).length}}</span></button>
-        </div>
-        <input v-model="levelSearch" class="search-input" type="search" placeholder="Search levels by name or ID...">
-        <div class="level-table">
-          <button v-for="item in filteredLevels" :key="item.path" class="level-row" :class="{selected:selectedPath===item.path}" @click="selectLevel(item.path)">
-            <span class="rank">#{{item.rank}}</span><span class="level-name">{{item.name}}</span><span class="row-arrow">›</span>
-          </button>
-          <p v-if="!filteredLevels.length" class="empty muted">No matching levels.</p>
-        </div>
-      </section>
-      <section class="panel detail-panel">
-        <div v-if="detailLoading" class="loading">Loading level…</div>
-        <div v-else-if="selectedLevel">
-          <div class="detail-title"><div><p class="eyebrow">{{listCategory(selectedLevel.rank).toUpperCase()}} · #{{selectedLevel.rank}}</p><h1>{{selectedLevel.name}}</h1></div><button class="copy-button" @click="copy(selectedLevel.id)">Copy ID</button></div>
-          <p class="description">{{selectedLevel.desc || 'No description provided.'}}</p>
-          <div class="tag-row"><span v-for="pack in selectedLevel.packs" :key="pack.name" class="tag" :style="{background:pack.colour,color:fontColour(pack.colour)}">{{pack.name}}</span></div>
-          <div class="video-frame" v-if="selectedLevel.verification"><iframe :src="embed(selectedLevel.verification)" title="Level verification video" allowfullscreen loading="lazy"></iframe></div>
-          <div class="stat-grid"><div><small>Level ID</small><button @click="copy(selectedLevel.id)">{{selectedLevel.id}} ⧉</button></div><div><small>Password</small><strong>{{selectedLevel.password || 'Free Copy'}}</strong></div><div><small>Length</small><strong>{{selectedLevel.length || '—'}}</strong></div><div><small>Tier</small><strong>{{selectedLevel.tier || '—'}}</strong></div><div><small>Enjoyment</small><strong>{{selectedLevel.enjoyment || '—'}}</strong></div><div><small>MDS Tier</small><strong>{{selectedLevel.mdsTier || '—'}}</strong></div></div>
-          <div class="people-grid"><div><small>Creator / Author</small><strong>{{selectedLevel.author || 'Unknown'}}</strong></div><div><small>Verifier</small><strong>{{selectedLevel.verifier || 'Unknown'}}</strong></div><div class="full"><small>Additional creators</small><strong>{{selectedLevel.creators?.length ? selectedLevel.creators.join(', ') : '—'}}</strong></div></div>
-          <h2 class="subheading">Records <span class="muted">({{selectedLevel.records?.length || 0}})</span></h2>
-          <div class="record-list"><div v-for="(record,i) in selectedLevel.records" :key="record.user+'-'+i" class="record-row"><a :href="record.link" target="_blank" rel="noopener">{{record.user}}</a><span>{{record.percent}}% <small v-if="record.mobile">· Mobile</small></span></div><p v-if="!selectedLevel.records?.length" class="muted">No records listed.</p></div>
-        </div>
-        <div v-else class="empty-state"><strong>Select a level</strong><p class="muted">Choose a level from the list to see its details and records.</p></div>
-      </section>
-    </main>
-
-    <main v-else-if="page==='leaderboard'" class="leaderboard-layout">
-      <section class="panel leaderboard-list"><div class="section-heading"><div><p class="eyebrow">PLAYER SCORES</p><h1>Leaderboard</h1></div><span class="muted">{{leaderboard.length}} players</span></div><input v-model="playerSearch" class="search-input" placeholder="Search users..." type="search"><button v-for="(player,i) in filteredPlayers" :key="player.user" class="player-row" :class="{selected:selectedPlayer===player.user}" @click="selectedPlayer=player.user"><span class="rank">#{{i+1}}</span><strong>{{player.user}}</strong><b>{{formatScore(player.total)}}</b></button><p v-if="leaderboardLoading" class="muted">Calculating leaderboard from level records…</p><p v-else-if="!leaderboard.length" class="muted">Leaderboard could not be calculated.</p></section>
-      <section class="panel player-detail" v-if="activePlayer"><p class="eyebrow">PLAYER PROFILE</p><h1>#{{filteredPlayers.findIndex(p=>p.user===activePlayer.user)+1}} {{activePlayer.user}}</h1><div class="total-score">{{formatScore(activePlayer.total)}} <small>points</small></div><div v-if="activePlayer.packs.length" class="tag-row"><span v-for="pack in activePlayer.packs" :key="pack.name" class="tag" :style="{background:pack.colour,color:fontColour(pack.colour)}">{{pack.name}}</span></div><div v-for="group in [{label:'Verified',items:activePlayer.verified},{label:'Completed',items:activePlayer.completed},{label:'Progressed',items:activePlayer.progressed}]" :key="group.label"><h2 class="subheading">{{group.label}} <span class="muted">({{group.items.length}})</span></h2><div v-for="score in group.items" :key="score.rank+'-'+score.level" class="score-row"><span>#{{score.rank}}</span><a :href="score.link" target="_blank" rel="noopener">{{score.percent ? score.percent+'% ' : ''}}{{score.level}}</a><b>+{{formatScore(score.score)}}</b></div></div></section><section v-else class="panel empty-state"><p class="muted">Select a player to inspect their scores.</p></section>
-    </main>
-
-    <main v-else-if="page==='packs'" class="packs-layout">
-      <section class="panel packs-sidebar"><p class="eyebrow">COMMUNITY CHALLENGES</p><h1>Packs</h1><button v-for="(pack,i) in packs" :key="pack.name" class="pack-choice" :class="{selected:selectedPack===i}" :style="{'--pack-colour':pack.colour}" @click="selectPack(i)"><span>{{pack.name}}</span><small>{{pack.levels.length}} levels</small></button></section>
-      <section class="panel pack-content" v-if="packs[selectedPack]"><div class="section-heading"><div><p class="eyebrow">PACK DETAILS</p><h1>{{packs[selectedPack].name}}</h1></div><span class="tag" :style="{background:packs[selectedPack].colour,color:fontColour(packs[selectedPack].colour)}">{{packLevels.length}} levels</span></div><div class="pack-level-list"><button v-for="(level,i) in packLevels" :key="level.path" class="pack-level-row" :class="{selected:selectedPackLevel===i}" @click="selectedPackLevel=i"><span class="rank">#{{i+1}}</span><span>{{level.name || level.path}}</span></button></div><div v-if="packLevels[selectedPackLevel]" class="pack-level-detail"><h2>{{packLevels[selectedPackLevel].name}}</h2><p class="muted">{{packLevels[selectedPackLevel].author}} · Verifier: {{packLevels[selectedPackLevel].verifier}}</p><div class="video-frame" v-if="packLevels[selectedPackLevel].verification"><iframe :src="embed(packLevels[selectedPackLevel].verification)" title="Verification video" loading="lazy" allowfullscreen></iframe></div><div class="stat-grid"><div><small>ID</small><button @click="copy(packLevels[selectedPackLevel].id)">{{packLevels[selectedPackLevel].id}} ⧉</button></div><div><small>Password</small><strong>{{packLevels[selectedPackLevel].password || 'Free Copy'}}</strong></div></div><h3 class="subheading">Records</h3><div v-for="record in packLevels[selectedPackLevel].records || []" class="record-row"><a :href="record.link" target="_blank">{{record.user}}</a><span>{{record.percent}}%</span></div></div></section>
-    </main>
-
-    <main v-else-if="page==='roulette'" class="roulette-layout">
-      <aside class="panel roulette-options"><p class="eyebrow">RANDOM CHALLENGE</p><h1>Roulette</h1><p class="muted">Choose which sections to include, then generate a random set of up to 100 levels.</p><label v-for="option in rouletteOptions" :key="option.key" class="check-row"><input type="checkbox" v-model="option.enabled"><span>{{option.label}}</span></label><button class="primary-button" @click="startRoulette">{{rouletteLevels.length ? 'Restart roulette' : 'Start roulette'}}</button><p class="muted small">Progress is saved automatically in this browser.</p><div class="manual-save"><strong>Manual load / save</strong><div class="button-row"><button @click="importRoulette">Import</button><button @click="exportRoulette" :disabled="!rouletteLevels.length">Export</button></div><input ref="rouletteFile" type="file" accept=".json,application/json" hidden @change="readRoulette"></div></aside>
-      <section class="panel roulette-main"><div v-if="!rouletteLevels.length" class="empty-state"><strong>Your roulette is empty</strong><p class="muted">Select one or more list sections and press Start.</p></div><div v-else><div class="section-heading"><div><p class="eyebrow">YOUR RUN</p><h1>Roulette progress</h1></div><span class="muted">{{rouletteProgress.length}} / {{rouletteLevels.length}}</span></div><div class="progress-track"><span :style="{width:(rouletteProgress.length/rouletteLevels.length*100)+'%'}"></span></div><div class="roulette-history"><article v-for="(level,i) in rouletteLevels.slice(0,rouletteProgress.length)" :key="level.id" class="roulette-card done"><span class="rank">#{{level.rank}}</span><div><strong>{{level.name}}</strong><small>{{rouletteProgress[i]}}% reached</small></div><span class="done-mark">✓</span></article></div><article v-if="currentRouletteLevel && !rouletteGivenUp" class="roulette-current"><p class="eyebrow">CURRENT LEVEL</p><h2>{{currentRouletteLevel.name}}</h2><p class="muted">Original rank #{{currentRouletteLevel.rank}} · ID {{currentRouletteLevel.id}}</p><a :href="currentRouletteLevel.video" target="_blank" rel="noopener">Open verification ↗</a><form class="progress-form" @submit.prevent="submitRoulette"><input v-model.number="roulettePercent" type="number" min="1" max="100" :placeholder="'Progress % (above '+(rouletteProgress.at(-1)||0)+')'" required><button class="primary-button">Submit</button><button type="button" class="danger-button" @click="giveUpRoulette">Give up</button></form></article><div v-if="rouletteGivenUp || rouletteProgress.length===rouletteLevels.length" class="results-box"><h2>{{rouletteProgress.at(-1)>=100 || rouletteProgress.length===rouletteLevels.length ? 'Roulette completed' : 'Run ended'}}</h2><p>Levels attempted: {{rouletteProgress.length}}</p><p>Highest progress: {{rouletteProgress.at(-1)||0}}%</p><button @click="rouletteGivenUp=false" v-if="rouletteProgress.at(-1)<100 && rouletteProgress.length<rouletteLevels.length">Continue</button></div><details class="remaining-levels" v-if="rouletteGivenUp"><summary>Show remaining levels</summary><p v-for="level in rouletteLevels.slice(rouletteProgress.length)" :key="level.id">{{level.name}} (#{{level.rank}})</p></details></div></section>
-    </main>
-
-    <main v-else-if="page==='changelog'" class="changelog-page"><section class="panel"><div class="section-heading"><div><p class="eyebrow">SITE HISTORY</p><h1>Changelog</h1></div><span class="muted">{{filteredChangelog.length}} entries</span></div><input v-model="changeSearch" class="search-input" placeholder="Search by level or change..." type="search"><div class="change-list full"><article v-for="entry in changelogPage" :key="entry.id" class="change-row"><time>{{entry.date}}</time><p>{{entry.message}}</p></article></div><p v-if="!changelogPage.length" class="muted empty">No changelog entries found.</p><div class="pagination" v-if="changePageCount>1"><button @click="changePage=Math.max(1,changePage-1)" :disabled="changePage===1">← Previous</button><span>{{changePage}} / {{changePageCount}}</span><button @click="changePage=Math.min(changePageCount,changePage+1)" :disabled="changePage===changePageCount">Next →</button></div></section></main>
-
-    <footer><span>EMDL · Easiest Medium Demon List</span><span>Community-driven, not an objective difficulty measurement.</span></footer>
-    <div v-if="toast" class="toast">{{toast}}</div>
-  </div>
+  <main id="app" aria-live="polite">Loading EMDL data…</main>
 </body>
 </html>
