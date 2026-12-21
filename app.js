@@ -210,11 +210,3 @@ createApp({
   template:undefined
 }).mount('#app');
 
-// Start leaderboard calculation and pack loading lazily when those pages are opened.
-const appRoot=document.querySelector('#app');
-const observer=new MutationObserver(()=>{});
-observer.observe(appRoot,{attributes:true,attributeFilter:['class']});
-window.addEventListener('hashchange',async()=>{
-  const page=location.hash.replace(/^#\/?/,'').split('/')[0];
-  if(page==='packs'&&window.__emdlApp?.loadPackLevels)await window.__emdlApp.loadPackLevels();
-});
