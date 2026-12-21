@@ -1,0 +1,37 @@
+name: Import original EMDL data
+
+on:
+  push:
+    paths:
+      - ".github/workflows/import-data.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  copy-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the new site
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Copy the original data directory byte-for-byte
+        run: |
+          git clone --depth 1 https://github.com/POKEMONGD24/EasiestMediumDemonList.git /tmp/emdl-original
+          rm -rf data
+          cp -a /tmp/emdl-original/data ./data
+
+      - name: Commit the unchanged data files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "The data directory is already up to date."
+          else
+            git commit -m "Import original EMDL /data without modifications"
+            git push
+          fi
