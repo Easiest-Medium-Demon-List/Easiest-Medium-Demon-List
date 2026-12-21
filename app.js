@@ -5,7 +5,10 @@ const DATA_BASE = '/data';
 const LEGACY_DATA_BASE = 'https://raw.githubusercontent.com/POKEMONGD24/EasiestMediumDemonList/main/data';
 const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1c_tyXFIWhv82d17LwP44cj3dheCEXQLeajvthDDdMzk/export?format=csv&gid=0';
 
+const jsonCache = new Map();
 async function readJson(path) {
+  if(jsonCache.has(path)) return jsonCache.get(path);
+  const pending = (async()=>{
   const local = `${DATA_BASE}/${path.split('/').map(encodeURIComponent).join('/')}`;
   try {
     const response = await fetch(local, {cache:'no-cache'});
@@ -15,6 +18,9 @@ async function readJson(path) {
   const response = await fetch(fallback);
   if (!response.ok) throw new Error(`Could not load ${path}: ${response.status}`);
   return response.json();
+  })();
+  jsonCache.set(path,pending);
+  try{return await pending;}catch(error){jsonCache.delete(path);throw error;}
 }
 function parseCsv(text) {
   const rows=[]; let row=[], value='', quoted=false;
@@ -138,7 +144,7 @@ createApp({
         {name:'This Journey',creator:'JuanMiguelXD',id:'112007768',showcase:'https://youtu.be/cedQo-CqZx0'}
       ],
       homeSearch:'',homePage:1,levelSearch:'',selectedPath:'',selectedLevel:null,detailLoading:false,
-      leaderboard:[],playerSearch:'',selectedPlayer:'',selectedPack:0,packLevels:[],selectedPackLevel:0,
+      leaderboard:[],leaderboardLoading:false,leaderboardLoaded:false,playerSearch:'',selectedPlayer:'',selectedPack:0,packLevels:[],selectedPackLevel:0,
       rouletteOptions:[{key:'main',label:'Main List',enabled:true,start:0,end:75},{key:'extended',label:'Extended List',enabled:false,start:75,end:150},{key:'legacy',label:'Legacy List',enabled:false,start:151,end:261},{key:'demoted',label:'Demoted List',enabled:false,start:262,end:355}],
       rouletteLevels:JSON.parse(localStorage.getItem('roulette')||'null')?.levels||[],
       rouletteProgress:JSON.parse(localStorage.getItem('roulette')||'null')?.progression||[],
@@ -170,10 +176,13 @@ createApp({
     this.$watch('page',page=>{location.hash=page==='home'?'#/':'#/'+page;this.mobileMenu=false;});
     const route=location.hash.replace(/^#\/?/,'').split('/')[0];
     if(['list','leaderboard','packs','roulette','changelog'].includes(route))this.page=route;
+    if(this.page==='leaderboard') await this.loadLeaderboard();
+    if(this.page==='packs') await this.loadPackLevels();
     window.addEventListener('hashchange',()=>{const p=location.hash.replace(/^#\/?/,'').split('/')[0];this.page=['list','leaderboard','packs','roulette','changelog'].includes(p)?p:'home';});
   },
   methods:{
-    navigate(page){this.page=page;this.mobileMenu=false;},
+    async navigate(page){this.page=page;this.mobileMenu=false;if(page==='leaderboard'&&!this.leaderboardLoaded)await this.loadLeaderboard();if(page==='packs'&&!this.packLevels.length)await this.loadPackLevels();},
+    async loadLeaderboard(){if(this.leaderboardLoading||this.leaderboardLoaded)return;this.leaderboardLoading=true;try{this.leaderboard=await makeLeaderboard(this.listPaths,this.packs);this.selectedPlayer=this.leaderboard[0]?.user||'';this.leaderboardLoaded=true;}catch(error){this.notify('Could not calculate leaderboard: '+error.message);}finally{this.leaderboardLoading=false;}},
     toggleTheme(){this.dark=!this.dark;localStorage.setItem('dark',JSON.stringify(this.dark));},
     async selectLevel(path){this.selectedPath=path;this.detailLoading=true;this.selectedLevel=null;const summary=this.listSummaries.find(x=>x.path===path);try{const level=await loadLevel(path);this.selectedLevel={...level,rank:summary?.rank||0};}catch(e){this.notify('Could not load level: '+e.message);}finally{this.detailLoading=false;}},
     async selectPack(index){this.selectedPack=index;this.selectedPackLevel=0;},
