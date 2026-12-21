@@ -23,3 +23,13 @@ Static Vue 3 site for Cloudflare Pages:
 - Build output directory: .
 
 The leaderboard is calculated from the original level JSON records and the existing scoring formula. Length, Tier, Enjoyment, and MDS Tier are enriched from the existing public spreadsheet.
+
+## Ranking sections and leaderboard points
+
+The original 437-level ordering is split into four tabs without changing the source data:
+- **List:** ranks 1–150 (LEVOCARDIA through Hyperstellar)
+- **Legacy:** ranks 151–305 (through Happy Days)
+- **Demotes:** ranks 306–433 (Electric Algal Bloom through Sea Hunter)
+- **Blacklist:** ranks 434 onward
+
+Leaderboard scores include records and verifications from all four sections and add together per player. Existing main-list scoring is retained; Legacy levels award 5 points, Demotes award 2 points, and Blacklist levels award 1 point so every section contributes to the leaderboard. Roulette uses the same four section boundaries.
